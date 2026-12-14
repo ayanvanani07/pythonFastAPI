@@ -1,11 +1,12 @@
-from pydantic import BaseModel
-
-
-
-class Register_User(BaseModel):
+from pydantic import BaseModel    
+    
+class Register_User_Schema(BaseModel):
     user_name : str
     email : str
-
-    
-class Register_User_Schema(Register_User):
     password : str
+
+class Add_Product_Schema(BaseModel):
+    product_name : str
+    product_des : str
+    product_price : str
+    

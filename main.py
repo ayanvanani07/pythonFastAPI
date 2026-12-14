@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 from typing import Optional
-from src.routes.user_auth import user_router
+from src.routes.user_auth import user_router, product_router
 app = FastAPI()
 
 app.include_router(user_router)
+app.include_router(product_router)
 
 @app.get('/')
 def hello():

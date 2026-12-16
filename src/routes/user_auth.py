@@ -1,9 +1,11 @@
-from fastapi import APIRouter
-from src.schema.user_auth import Register_User_Schema, Add_Product_Schema
+from fastapi import APIRouter,HTTPException
+from src.schema.user_auth import Register_User_Schema, Add_Product_Schema, Login_user, Get_all_user,Find_user
 from src.models.user_auth import Products, User
 from database.database import SessionLocal
+from src.utils.user_auth import get_user_by_email
 import uuid
 
+db = SessionLocal()
 user_router = APIRouter()
 product_router = APIRouter()
 
@@ -16,7 +18,6 @@ def Register_User(user:Register_User_Schema):
         email = user.email,
         password = user.password
     )
-    db = SessionLocal()
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
@@ -31,10 +32,37 @@ def Add_products(product:Add_Product_Schema):
         product_des = product.product_des,
         product_price = product.product_price
     )
-
-    db = SessionLocal()
+    
     db.add(new_product)
     db.commit()
     db.refresh(new_product)
 
     return new_product
+
+@user_router.post('/login-user')
+def login_user(user:Login_user):
+    find_user_email = db.query(User).filter(User.email== user.user_email).first()
+    
+    if not find_user_email :
+        return 'user Not found'
+    
+    if find_user_email.password != user.password:
+        return 'invalid password' 
+    
+    return find_user_email
+
+@user_router.get('/get_all_user', response_model=list[Get_all_user])
+def get_all_user():
+    find_all_user = db.query(User).all()
+    
+    if not find_all_user:
+        raise HTTPException(status_code=400, details='record not found')
+    
+    return find_all_user
+    
+    
+@user_router.get("/find-user/{user_email}", response_model=Get_all_user)
+def find_one_user(user_email:str):
+    find_user = get_user_by_email(user_email, db)
+    
+    return find_user

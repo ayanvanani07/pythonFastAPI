@@ -21,7 +21,7 @@ if config.config_file_name is not None:
 
 from database.database import Base
 from src.models.user_auth import User
-from config import DATABASE_URL
+from config import DATABASE_URL 
 
 config.set_section_option(config.config_ini_section,"sqlalchemy.url",DATABASE_URL)
 

@@ -1,5 +1,5 @@
 from fastapi import APIRouter,HTTPException
-from src.schema.user_auth import Register_User_Schema, Add_Product_Schema, Login_user, Get_all_user,Find_user
+from src.schema.user_auth import Register_User_Schema, Add_Product_Schema, Login_user, Get_all_user,Find_user,Update_user
 from src.models.user_auth import Products, User
 from database.database import SessionLocal
 from src.utils.user_auth import get_user_by_email
@@ -61,8 +61,53 @@ def get_all_user():
     return find_all_user
     
     
-@user_router.get("/find-user/{user_email}", response_model=Get_all_user)
-def find_one_user(user_email:str):
+@user_router.get("/user/{user_email}", response_model=Get_all_user)
+def get_user(user_email:str):
     find_user = get_user_by_email(user_email, db)
     
     return find_user
+
+@user_router.delete("/user/{user_email}")
+def find_one_user(user_email:str):
+    find_user = get_user_by_email(user_email, db)
+    
+    if find_user.is_deleted:
+        raise HTTPException(status_code=400, details='record already deleted')
+    else:
+        find_user.is_deleted=True
+    
+    # db.delete(find_user)
+    db.commit()
+    db.refresh(find_user)
+    return "user deleted"
+
+
+@user_router.put("/user/{user_email}")
+def update_user(user_email:str,user_data:Update_user):
+    find_user = get_user_by_email(user_email, db)
+    
+    if user_data.email:
+        find_user.email = user_data.email
+
+    if user_data.user_name:
+        find_user.user_name=user_data.user_name
+
+    # db.delete(find_user)
+    db.commit()
+    db.refresh(find_user)
+    return find_user
+
+
+@user_router.patch("/user/{user_email}")
+def Update_User(user_email:str, user_data:Update_user):
+    find_user = get_user_by_email(user_email,db)
+     
+    new_user_schema_without_none = user_data.model_dump(exclude_none=True)
+    
+    for key,values in new_user_schema_without_none.items():
+            setattr(find_user, key, values)
+        
+    db.commit()
+    db.refresh(find_user)
+    
+    return {"message":"User Updated Successfully","data":find_user}

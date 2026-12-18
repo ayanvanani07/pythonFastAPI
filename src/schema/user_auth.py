@@ -1,5 +1,5 @@
 from pydantic import BaseModel    
-    
+from typing import Optional
 class Register_User_Schema(BaseModel):
     user_name : str
     email : str
@@ -21,6 +21,8 @@ class Get_all_user(BaseModel):
 class Find_user(BaseModel):
     user_name: str
     email: str
-    is_active : str
-    
+
+class Update_user(BaseModel):
+    user_name: Optional[str] = None
+    email: Optional[str] = None
     

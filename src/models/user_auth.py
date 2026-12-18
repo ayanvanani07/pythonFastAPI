@@ -1,6 +1,6 @@
 from sqlalchemy import Column,String, Boolean, DateTime
 from database.database import Base
-from datetime import datetime
+from datetime import datetime 
 
 class User(Base):
     __tablename__ = 'users'
